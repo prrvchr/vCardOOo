@@ -27,29 +27,23 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-import uno
+from .card.provider import Provider as ProviderMain
 
-from com.sun.star.logging.LogLevel import INFO
-from com.sun.star.logging.LogLevel import SEVERE
+from .unotool.helper import executeDispatch
+from .unotool.helper import getUrl
 
-from .card import Provider as ProviderMain
+from .card.helper import getSqlException
 
-from .unotool import executeDispatch
-from .unotool import getUrl
-
-from .helper import getSqlException
-
-from .oauth20 import getRequest
+from .oauth20.oauth2tool import getRequest
 
 from .configuration import g_identifier
 
 import xml.etree.ElementTree as ET
-import traceback
 
 
 class Provider(ProviderMain):
-    def __init__(self, ctx, src, database):
-        ProviderMain.__init__(self, ctx, src)
+    def __init__(self, ctx, _database, source):
+        ProviderMain.__init__(self, ctx, source)
         self._chunk = 256
         self._cardsync = '%s.CardSync' % g_identifier
         self._url = '/.well-known/carddav'
@@ -68,11 +62,11 @@ class Provider(ProviderMain):
         path = self._getUserUrl(request, url, name, pwd)
         if path is None:
             password = '*' * len(pwd)
-            raise getSqlException(self._ctx, self._src, 1001, 1641, self._cls, 'getNewUserId', name, password, server, url)
+            raise getSqlException(self._ctx, self._src, 10002, 70601, name, password, server, url)
         scheme, server = self._getUrlParts(url)
         url = scheme + server + path
         if not self._supportAddressbook(request, url, name, pwd):
-            raise getSqlException(self._ctx, self._src, 1006, 1642, name, url)
+            raise getSqlException(self._ctx, self._src, 10007, 70602, name, url)
         userid = self._getAddressbooksUrl(request, url, name, pwd)
         return userid
 
@@ -81,7 +75,7 @@ class Provider(ProviderMain):
         return server + '/' + name
 
 # Method called from Provider.initAddressbooks()
-    def getAddressbooks(self, database, user):
+    def getAddressbooks(self, _database, user):
         mtd = 'getAddressbooks'
         parameter = self._getAllBookParameter(user)
         response = user.Request.execute(parameter)
@@ -94,31 +88,29 @@ class Provider(ProviderMain):
 
     # Method called from User.__init__()
     # This method call Request without OAuth2 mode
-    def getRequest(self, url, user):
+    def getRequest(self, _url, _user):
         return getRequest(self._ctx)
 
     # Private method
     def _getDiscoveryUrl(self, request, scheme, server, name, pwd):
-        mtd = '_getDiscoveryUrl'
         attempt = retry = 3
         url = scheme + server + self._url
         while url.endswith(self._url) and retry > 0:
             url = self._discoverUrl(request, url, name, pwd)
             retry -= 1
         if url.endswith(self._url):
-            raise getSqlException(self._ctx, self._src, 1006, 1622, self._cls, mtd, attempt, url)
+            raise getSqlException(self._ctx, self._src, 10007, 70301, attempt, url)
         return url
 
     def _discoverUrl(self, request, url, name, pwd):
-        mtd = '_discoverUrl'
         parameter = self._getRequestParameter(request, 'getUrl', url, name, pwd)
         response = request.execute(parameter)
         if not response.Ok:
-            self.raiseForStatus(mtd, response, name)
+            self.raiseForStatus(70401, response, name)
         if not response.IsRedirect or not response.hasHeader('Location'):
             headers = response.Headers
             response.close()
-            raise getSqlException(self._ctx, self._src, 1006, 1621, self._cls, mtd, parameter.Name, name, url, headers)
+            raise getSqlException(self._ctx, self._src, 10007, 70402, parameter.Name, name, url, headers)
         location = response.getHeader('Location')
         response.close()
         return location
@@ -127,7 +119,7 @@ class Provider(ProviderMain):
         parameter = self._getUserUrlParameter(request, url, name, pwd)
         response = request.execute(parameter)
         if not response.Ok:
-            self.raiseForStatus('_getUserUrl', response, name)
+            self.raiseForStatus(70501, response, name)
         url = self._parseUserUrl(response)
         return url
 
@@ -138,7 +130,7 @@ class Provider(ProviderMain):
         while iterator.hasMoreElements():
             # FIXME: As Decode is False we obtain a sequence of bytes
             parser.feed(iterator.nextElement().value)
-            for event, element in parser.read_events():
+            for _, element in parser.read_events():
                 if element.tag != '{DAV:}current-user-principal':
                     continue
                 for child in element:
@@ -158,30 +150,28 @@ class Provider(ProviderMain):
         return scheme, server
 
     def _supportAddressbook(self, request, url, name, pwd):
-        mtd = '_supportAddressbook'
         parameter = self._getRequestParameter(request, 'hasAddressbook', url, name, pwd)
         response = request.execute(parameter)
         if not response.Ok:
-            self.raiseForStatus(mtd, response, name)
+            self.raiseForStatus(70701, response, name)
         if not response.hasHeader('DAV'):
             headers = response.Headers
             response.close()
-            raise getSqlException(self._ctx, self._src, 1006, 1651, self._cls, mtd, parameter.Name, name, url, headers)
+            raise getSqlException(self._ctx, self._src, 10007, 70702, parameter.Name, name, url, headers)
         support = self._header in (header.strip() for header in response.getHeader('DAV').split(','))
         response.close()
         return support
 
     def _getAddressbooksUrl(self, request, url, name, pwd):
-        mtd = '_getAddressbooksUrl'
         parameter = self._getAddressbooksUrlParameter(request, url, name, pwd)
         response = request.execute(parameter)
         if not response.Ok:
-            self.raiseForStatus(mtd, response, name)
+            self.raiseForStatus(70801, response, name)
         url = self._parseAddressbookUrl(response)
         if url is None:
             msg = response.Text
             response.close()
-            raise getSqlException(self._ctx, self._src, 1006, 1661, self._cls, mtd, parameter.Name, name, url, msg)
+            raise getSqlException(self._ctx, self._src, 10007, 70802, parameter.Name, name, url, msg)
         response.close()
         return url
 
@@ -192,7 +182,7 @@ class Provider(ProviderMain):
         while iterator.hasMoreElements():
             # FIXME: As Decode is False we obtain a sequence of bytes
             parser.feed(iterator.nextElement().value)
-            for event, element in parser.read_events():
+            for _, element in parser.read_events():
                 if element.tag != '{urn:ietf:params:xml:ns:carddav}addressbook-home-set':
                     continue
                 for child in element:
@@ -210,7 +200,7 @@ class Provider(ProviderMain):
         while iterator.hasMoreElements():
             # FIXME: As Decode is False we obtain a sequence of bytes
             parser.feed(iterator.nextElement().value)
-            for event, element in parser.read_events():
+            for _, element in parser.read_events():
                 if element.tag != '{DAV:}response':
                     continue
                 url = name = tag = token = None
@@ -309,7 +299,7 @@ class Provider(ProviderMain):
         page += 1
         return page, count, args
 
-    def _pullCardByTag(self, database, user, book, page, count):
+    def _pullCardByTag(self, _database, _user, book, page, count):
         # TODO: Need to be implemented method
         print("Provider._pullCardByTag() %s" % (book.Name, ))
         return page, count, None
@@ -331,7 +321,7 @@ class Provider(ProviderMain):
         while iterator.hasMoreElements():
             # FIXME: As Decode is False we obtain a sequence of bytes
             parser.feed(iterator.nextElement().value)
-            for event, element in parser.read_events():
+            for _, element in parser.read_events():
                 if element.tag != '{DAV:}response':
                     continue
                 url = tag = data = None
@@ -355,7 +345,7 @@ class Provider(ProviderMain):
         while iterator.hasMoreElements():
             # FIXME: As Decode is False we obtain a sequence of bytes
             parser.feed(iterator.nextElement().value)
-            for event, element in parser.read_events():
+            for _, element in parser.read_events():
                 if element.tag == '{DAV:}response':
                     url = status = None
                     for child in element.iter():
@@ -412,7 +402,6 @@ class Provider(ProviderMain):
 </C:addressbook-multiget>
 ''' % href.join(urls)
         return self._getRequestParameter(user.Request, 'getAddressbookCards', url, user.Name, user.Password, data)
-
 
     # Private getter method for Request Parameter
     def _getRequestParameter(self, request, method, url, name, pwd, data=None):
@@ -471,4 +460,3 @@ class Provider(ProviderMain):
             parameter.setHeader('Content-Type', 'application/xml; charset=utf-8')
 
         return parameter
-

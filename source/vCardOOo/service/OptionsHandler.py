@@ -29,20 +29,17 @@
 
 import unohelper
 
-from com.sun.star.logging.LogLevel import SEVERE
-
 from com.sun.star.lang import XServiceInfo
 
 from com.sun.star.awt import XContainerWindowEventHandler
 
-from vcard import OptionsManager
+from vcard.options.optionsmanager import OptionsManager
 
-from vcard import getLogger
+from vcard.logger.decorator import log_exception
 
-from vcard import g_identifier
-from vcard import g_defaultlog
+from vcard.logger.helper import getLogger
 
-import traceback
+from vcard.configuration import g_defaultlog
 
 # pythonloader looks for a static g_ImplementationHelper variable
 g_ImplementationHelper = unohelper.ImplementationHelper()
@@ -59,29 +56,26 @@ class OptionsHandler(unohelper.Base,
         self._logger = getLogger(ctx, g_defaultlog)
 
     # XContainerWindowEventHandler
+    @log_exception(30101, default=False)
     def callHandlerMethod(self, window, event, method):
-        try:
-            handled = False
-            if method == 'external_event':
-                if event == 'initialize':
-                    self._manager = OptionsManager(self._ctx, self._logger, window)
-                    handled = True
-                elif event == 'ok':
-                    self._manager.saveSetting()
-                    handled = True
-                elif event == 'back':
-                    self._manager.loadSetting()
-                    handled = True
-            elif method == 'ServerConnection':
-                self._manager.serverConnection()
+        handled = False
+        if method == 'external_event':
+            if event == 'initialize':
+                self._manager = OptionsManager(self._ctx, window, self._logger)
                 handled = True
-            elif method == 'EditMacro':
-                self._manager.editMacro()
+            elif event == 'ok':
+                self._manager.saveSetting()
                 handled = True
-            return handled
-        except Exception as e:
-            print("OptionsHandler.callHandlerMethod() ERROR: %s" % traceback.format_exc())
-            self._logger.logprb(SEVERE, 'OptionsHandler', 'callHandlerMethod()', 201, e, traceback.format_exc())
+            elif event == 'back':
+                self._manager.loadSetting()
+                handled = True
+        elif method == 'ServerConnection':
+            self._manager.serverConnection()
+            handled = True
+        elif method == 'EditMacro':
+            self._manager.editMacro()
+            handled = True
+        return handled
 
     def getSupportedMethodNames(self):
         return ('external_event',
@@ -102,4 +96,3 @@ class OptionsHandler(unohelper.Base,
 g_ImplementationHelper.addImplementation(OptionsHandler,                  # UNO object class
                                          g_ImplementationName,            # Implementation name
                                          g_ServiceNames)                  # List of implemented services
-
