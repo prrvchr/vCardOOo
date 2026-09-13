@@ -4,45 +4,28 @@
 """
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-26 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
 import unohelper
 
-from com.sun.star.logging.LogLevel import SEVERE
-
 from com.sun.star.lang import XServiceInfo
 
 from com.sun.star.awt import XContainerWindowEventHandler
 
-from vcard import OptionsManager
+from vcard.options.optionsmanager import OptionsManager
 
-from vcard import getLogger
+from vcard.logger.decorator import log_exception
 
-from vcard import g_identifier
-from vcard import g_defaultlog
+from vcard.logger.helper import getLogger
 
-import traceback
+from vcard.configuration import g_defaultlog
 
 # pythonloader looks for a static g_ImplementationHelper variable
 g_ImplementationHelper = unohelper.ImplementationHelper()
@@ -59,29 +42,26 @@ class OptionsHandler(unohelper.Base,
         self._logger = getLogger(ctx, g_defaultlog)
 
     # XContainerWindowEventHandler
+    @log_exception(30101, default=False)
     def callHandlerMethod(self, window, event, method):
-        try:
-            handled = False
-            if method == 'external_event':
-                if event == 'initialize':
-                    self._manager = OptionsManager(self._ctx, self._logger, window)
-                    handled = True
-                elif event == 'ok':
-                    self._manager.saveSetting()
-                    handled = True
-                elif event == 'back':
-                    self._manager.loadSetting()
-                    handled = True
-            elif method == 'ServerConnection':
-                self._manager.serverConnection()
+        handled = False
+        if method == 'external_event':
+            if event == 'initialize':
+                self._manager = OptionsManager(self._ctx, window, self._logger)
                 handled = True
-            elif method == 'EditMacro':
-                self._manager.editMacro()
+            elif event == 'back':
+                self._manager.loadSetting()
                 handled = True
-            return handled
-        except Exception as e:
-            print("OptionsHandler.callHandlerMethod() ERROR: %s" % traceback.format_exc())
-            self._logger.logprb(SEVERE, 'OptionsHandler', 'callHandlerMethod()', 201, e, traceback.format_exc())
+            elif event == 'ok':
+                self._manager.saveSetting()
+                handled = True
+        elif method == 'ServerConnection':
+            self._manager.serverConnection()
+            handled = True
+        elif method == 'EditMacro':
+            self._manager.editMacro()
+            handled = True
+        return handled
 
     def getSupportedMethodNames(self):
         return ('external_event',
@@ -102,4 +82,3 @@ class OptionsHandler(unohelper.Base,
 g_ImplementationHelper.addImplementation(OptionsHandler,                  # UNO object class
                                          g_ImplementationName,            # Implementation name
                                          g_ServiceNames)                  # List of implemented services
-

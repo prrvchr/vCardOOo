@@ -1,37 +1,15 @@
----
-layout: default
-title: vCardOOo documentation (Français)
-permalink: /fr/
-redirect_from:
-  - /README_fr
-  - /README_fr.html
----
 <!--
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-26 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 -->
-# Documentation
+# [![vCardOOo logo][1]][2] Documentation
 
 **This [document][3] in English.**
 
@@ -223,13 +201,13 @@ Elle vous donnera accès à un système d'information que seules les grandes ent
 
 ### [Toutes les changements sont consignées dans l'Historique des versions][49]
 
-[1]: </img/contact.svg#collapse>
-[2]: <https://prrvchr.github.io/vCardOOo/>
-[3]: <https://prrvchr.github.io/vCardOOo>
-[4]: <https://prrvchr.github.io/vCardOOo/source/vCardOOo/registration/TermsOfUse_fr>
-[5]: <https://prrvchr.github.io/vCardOOo/source/vCardOOo/registration/PrivacyPolicy_fr>
-[6]: <https://prrvchr.github.io/vCardOOo/change/fr/#ce-qui-a-%C3%A9t%C3%A9-fait-pour-la-version-141>
-[7]: <https://prrvchr.github.io/fr/>
+[1]: <../img/contact.svg#collapse>
+[2]: <../>
+[3]: <../>
+[4]: <../source/vCardOOo/registration/TermsOfUse_fr>
+[5]: <../source/vCardOOo/registration/PrivacyPolicy_fr>
+[6]: <../change/fr/#ce-qui-a-%C3%A9t%C3%A9-fait-pour-la-version-141>
+[7]: <../../fr/>
 [8]: <https://fr.libreoffice.org/download/telecharger-libreoffice/>
 [9]: <https://www.openoffice.org/fr/Telecharger/>
 [10]: <https://fr.wikipedia.org/wiki/CardDAV>
@@ -249,20 +227,20 @@ Elle vous donnera accès à un système d'information que seules les grandes ent
 [24]: <https://prrvchr.github.io/jdbcDriverOOo/fr/>
 [25]: <https://github.com/prrvchr/jdbcDriverOOo/releases/latest/download/jdbcDriverOOo.oxt>
 [26]: <https://img.shields.io/github/v/tag/prrvchr/jdbcDriverOOo?label=latest#right>
-[27]: <https://prrvchr.github.io/vCardOOo/img/vCardOOo.svg#middle>
+[27]: <../img/vCardOOo.svg#middle>
 [28]: <https://github.com/prrvchr/vCardOOo/releases/latest/download/vCardOOo.oxt>
 [29]: <https://img.shields.io/github/downloads/prrvchr/vCardOOo/latest/total?label=v1.4.1#right>
 [30]: <../setup/fr/>
-[31]: <img/vCardOOo-1_fr.png>
-[32]: <img/vCardOOo-2_fr.png>
-[33]: <img/vCardOOo-3_fr.png>
-[34]: <img/vCardOOo-4_fr.png>
-[35]: <img/vCardOOo-5_fr.png>
-[36]: <img/vCardOOo-6_fr.png>
-[37]: <img/vCardOOo-7_fr.png>
-[38]: <img/vCardOOo-8_fr.png>
-[39]: <img/vCardOOo-9_fr.png>
-[40]: <img/vCardOOo-10_fr.png>
+[31]: <../img/vCardOOo-1_fr.png>
+[32]: <../img/vCardOOo-2_fr.png>
+[33]: <../img/vCardOOo-3_fr.png>
+[34]: <../img/vCardOOo-4_fr.png>
+[35]: <../img/vCardOOo-5_fr.png>
+[36]: <../img/vCardOOo-6_fr.png>
+[37]: <../img/vCardOOo-7_fr.png>
+[38]: <../img/vCardOOo-8_fr.png>
+[39]: <../img/vCardOOo-9_fr.png>
+[40]: <../img/vCardOOo-10_fr.png>
 [41]: <https://github.com/LibreOffice/loeclipse>
 [42]: <https://adoptium.net/temurin/releases/?version=17&package=jdk>
 [43]: <https://ant.apache.org/manual/install.html>
@@ -271,4 +249,4 @@ Elle vous donnera accès à un système d'information que seules les grandes ent
 [46]: <https://bz.apache.org/ooo/show_bug.cgi?id=128569>
 [47]: <https://prrvchr.github.io/eMailerOOo/fr/>
 [48]: <https://en.wikipedia.org/wiki/Mail_merge>
-[49]: <https://prrvchr.github.io/vCardOOo/change/fr/>
+[49]: <../change/fr/>
