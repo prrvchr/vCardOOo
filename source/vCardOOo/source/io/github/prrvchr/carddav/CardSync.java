@@ -25,15 +25,18 @@
 */
 package io.github.prrvchr.carddav;
 
-import com.sun.star.lang.XServiceInfo;
-
 import java.util.Map.Entry;
 
 import com.sun.star.beans.NamedValue;
+import com.sun.star.lang.XServiceInfo;
+import com.sun.star.lib.uno.helper.ComponentBase;
+import com.sun.star.logging.LogLevel;
+import com.sun.star.logging.XLogger;
+import com.sun.star.uno.AnyConverter;
+import com.sun.star.uno.Type;
 import com.sun.star.uno.UnoRuntime;
 import com.sun.star.uno.XComponentContext;
 import com.sun.star.util.DateTimeWithTimezone;
-
 import com.sun.star.sdbc.SQLException;
 import com.sun.star.sdbc.XPreparedStatement;
 import com.sun.star.sdbc.XResultSet;
@@ -51,8 +54,6 @@ import io.github.prrvchr.carddav.scribe.UidScribe;
 import io.github.prrvchr.carddav.scribe.AddressScribe;
 import io.github.prrvchr.carddav.scribe.CategoriesScribe;
 import io.github.prrvchr.carddav.scribe.EmailScribe;
-
-import com.sun.star.lib.uno.helper.ComponentBase;
 
 import ezvcard.VCard;
 import ezvcard.io.scribe.ScribeIndex;
@@ -93,7 +94,6 @@ public final class CardSync
     public boolean supportsService(String service) {
         return ServiceInfo.supportsService(m_serviceNames, service);
     }
-
 
     // com.sun.star.task.XJob:
     public Object execute(NamedValue[] arguments)
@@ -147,9 +147,12 @@ public final class CardSync
                 database.commitBatchCall(cnum, gnum, stop);
                 database.close(result);
                 database.close(call);
+            } catch (SQLException e) {
+                logError(arguments, e);
+                throw e;
             } catch (Exception e) {
-                System.out.println("Error happened: " + e.getMessage());
-                e.printStackTrace();
+                logError(arguments, e);
+                throw new SQLException(e.getMessage(), this, "HY000", 0, e);
             }
         }
         return null;
@@ -188,6 +191,28 @@ public final class CardSync
             }
         }
         return cnum;
+    }
+
+    private void logError(NamedValue[] arguments, Throwable e) {
+        XLogger logger = getLogger(arguments);
+        if (logger != null) {
+            logger.logp(LogLevel.SEVERE, "CardSync", "execute", e.getMessage());
+        }
+    }
+
+    private static XLogger getLogger(NamedValue[] arguments) {
+        XLogger logger = null;
+        for (NamedValue argument : arguments) {
+            if (argument.Name.equals("Logger")) {
+                logger = (XLogger) AnyConverter.toObject(new Type(XLogger.class), argument.Value);
+                break;
+            } else if (argument.Name.equals("DynamicData")) {
+                NamedValue[] values = (NamedValue[]) AnyConverter.toArray(argument.Value);
+                logger = getLogger(values);
+                break;
+            }
+        }
+        return logger;
     }
 
 }

@@ -280,15 +280,13 @@ public final class DataBase {
 
     private static XConnection getConnection(NamedValue[] arguments) {
         XConnection connection = null;
-        for (NamedValue argument: arguments) {
-            if (argument.Name.equals("DynamicData")) {
+        for (NamedValue argument : arguments) {
+            if (argument.Name.equals("Connection")) {
+                connection = (XConnection) AnyConverter.toObject(new Type(XConnection.class), argument.Value);
+                break;
+            } else if (argument.Name.equals("DynamicData")) {
                 NamedValue[] values = (NamedValue[]) AnyConverter.toArray(argument.Value);
-                for (NamedValue value: values) {
-                    if (value.Name.equals("Connection")) {
-                        connection = (XConnection) AnyConverter.toObject(new Type(XConnection.class), value.Value);
-                        break;
-                    }
-                }
+                connection = getConnection(values);
                 break;
             }
         }

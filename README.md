@@ -1,11 +1,3 @@
----
-layout: default
-title: vCardOOo documentation (English)
-permalink: /
-redirect_from:
-  - /README
-  - /README.html
----
 <!--
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
@@ -223,13 +215,13 @@ It will give you access to an information system that only larges companies are 
 
 ### [All changes are logged in the version History][49]
 
-[1]: </img/contact.svg#collapse>
-[2]: <https://prrvchr.github.io/vCardOOo/>
-[3]: <https://prrvchr.github.io/vCardOOo/fr/>
-[4]: <https://prrvchr.github.io/vCardOOo/source/vCardOOo/registration/TermsOfUse_en>
-[5]: <https://prrvchr.github.io/vCardOOo/source/vCardOOo/registration/PrivacyPolicy_en>
-[6]: <https://prrvchr.github.io/vCardOOo/change/#what-was-done-for-version-141>
-[7]: <https://prrvchr.github.io/>
+[1]: <./img/contact.svg#collapse>
+[2]: <./>
+[3]: <./fr/>
+[4]: <./source/vCardOOo/registration/TermsOfUse_en>
+[5]: <./source/vCardOOo/registration/PrivacyPolicy_en>
+[6]: <./change/#what-was-done-for-version-141>
+[7]: <../>
 [8]: <https://www.libreoffice.org/download/download/>
 [9]: <https://www.openoffice.org/download/index.html>
 [10]: <https://en.wikipedia.org/wiki/CardDAV>
@@ -249,10 +241,10 @@ It will give you access to an information system that only larges companies are 
 [24]: <https://prrvchr.github.io/jdbcDriverOOo/>
 [25]: <https://github.com/prrvchr/jdbcDriverOOo/releases/latest/download/jdbcDriverOOo.oxt>
 [26]: <https://img.shields.io/github/v/tag/prrvchr/jdbcDriverOOo?label=latest#right>
-[27]: <https://prrvchr.github.io/vCardOOo/img/vCardOOo.svg#middle>
+[27]: <img/vCardOOo.svg#middle>
 [28]: <https://github.com/prrvchr/vCardOOo/releases/latest/download/vCardOOo.oxt>
 [29]: <https://img.shields.io/github/downloads/prrvchr/vCardOOo/latest/total?label=v1.4.1#right>
-[30]: <./setup/>
+[30]: <setup/>
 [31]: <img/vCardOOo-1.png>
 [32]: <img/vCardOOo-2.png>
 [33]: <img/vCardOOo-3.png>
@@ -271,4 +263,4 @@ It will give you access to an information system that only larges companies are 
 [46]: <https://bz.apache.org/ooo/show_bug.cgi?id=128569>
 [47]: <https://prrvchr.github.io/eMailerOOo/>
 [48]: <https://en.wikipedia.org/wiki/Mail_merge>
-[49]: <https://prrvchr.github.io/vCardOOo/change/>
+[49]: <change/>

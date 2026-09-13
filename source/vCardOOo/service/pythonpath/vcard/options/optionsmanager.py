@@ -27,15 +27,48 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
+from com.sun.star.logging.LogLevel import INFO
+
 from com.sun.star.logging.LogLevel import SEVERE
 
 from .optionsmodel import OptionsModel
 
 from .optionsview import OptionsView
 
-from .options import OptionsManager as Manager
+from .optionshandler import OptionsListener
 
-from ..unotool import executeDispatch
+from .option.optionmanager import OptionManager
+
+from .setup.setuphandler import SetupHandler
+
+from .setup.setupmanager import SetupManager
+
+from ..config.restart import Restart
+
+from ..runner.listener import DispatchListener
+
+from ..setup.setupcheck import SetupCheck
+
+from ..setup.setupjob import SetupJob
+
+from ..setup.setupstate import SetupState
+
+from ..editor.helper import showEditor
+
+from ..setup.helper import getRequirementsUrl
+from ..setup.helper import showSetup
+
+from ..unotool.helper import executeDispatch
+
+from ..setup.task.helper import validateRequirements
+
+from ..helper import getExtensions
+
+from ..jdbcdriver.configuration import g_agent
+from ..jdbcdriver.configuration import g_java
+from ..jdbcdriver.configuration import g_protocol
+from ..jdbcdriver.configuration import g_script
+from ..jdbcdriver.configuration import g_service
 
 from ..configuration import g_extension
 
@@ -43,27 +76,81 @@ import traceback
 
 
 class OptionsManager():
-    def __init__(self, ctx, logger, window):
+    def __init__(self, ctx, window, logger):
         self._ctx = ctx
-        self._model = OptionsModel(ctx)
-        self._view = OptionsView(window, OptionsManager._restart, *self._model.getViewData())
-        self._manager = Manager(ctx, logger, window)
         self._logger = logger
+        self._state = None
+        self._checker = None
+        self._disposed = False
+        self._java = g_extension, g_java, g_script
+        self._agent = g_service, g_protocol, g_agent
+        self._model = OptionsModel(ctx)
+        self._view = OptionsView(ctx, window)
+        self._restart = Restart(self.onRestartChanged)
+        self._manager = OptionManager(ctx, self._view.getFrame(), self._restart, self._model.getConfig())
+        self._setup = SetupManager(ctx, self._view.getSetup(), SetupHandler(self), self._model.getConfig())
+        self._listener = OptionsListener(self)
+        window.addEventListener(self._listener)
+        SetupJob.addObserver(self.onSetupClosed)
         self._module = 'CardDAVDiscoveryUrl'
         self._sub = 'Main'
         self._line = 26
+        self._loadView(self.init)
+        self._view.getLayout().addLayout(self._manager.getLayout()).addLayout(self._setup.getLayout())
+        self._logger.logr(INFO, 40101)
 
-    _restart = False
+# OptionsManager callback methods
+    def init(self, state):
+        self._checker = None
+        if self._disposed:
+            return
+        self._state = state
+        self._setup.init()
+        self._manager.init(state)
+        self._view.refreshView(*self._model.getRefreshData(state, self._restart.needed))
+        self._logger.logr(INFO, 40201)
 
-    def saveSetting(self):
-        if self._manager.saveSetting():
-            print("OptionsManager.saveSetting() restart")
-            OptionsManager._restart = True
-            self._view.setWarning(True, self._model.isInstrumented())
+    def refresh(self, state):
+        self._checker = None
+        if self._disposed:
+            return
+        self._state = state
+        self._manager.refresh(state)
+        self._view.refreshView(*self._model.getRefreshData(state, self._restart.needed))
 
-    def loadSetting(self):
-        self._manager.loadSetting()
+    def onRestartChanged(self, needed: bool):
+        if self._disposed or self._state is None:
+            return
+        self._view.refreshView(*self._model.getRefreshData(self._state, needed))
 
+    def onSetupClosed(self, state=None):
+        if self._disposed:
+            return
+        if state:
+            self.refresh(state)
+        else:
+            self._loadView(self.refresh)
+
+    def dispatchFinished(self, notification):
+        if self._disposed:
+            return
+        if notification.Result:
+            self.refresh(SetupState(*notification.Result))
+        else:
+            self._loadView(self.refresh)
+
+    def dispose(self, window):
+        if self._disposed:
+            return
+        self._disposed = True
+        SetupJob.removeObserver(self.onSetupClosed)
+        self._restart.dispose()
+        self._manager.dispose()
+        self._setup.dispose()
+        self._view.dispose()
+        window.removeEventListener(self._listener)
+
+# OptionsManager setter methods
     def serverConnection(self):
         service = '/singletons/com.sun.star.script.provider.theMasterScriptProviderFactory'
         factory = self._ctx.getByName(service)
@@ -74,8 +161,7 @@ class OptionsManager():
         try:
             script.invoke(((), ), (), ())
         except Exception as e:
-            self._logger.logprb(SEVERE, 'OptionManager', 'serverConnection()', 101, e, traceback.format_exc())
-            print("OptionManager.serverConnection() ERROR: %s - %s" % (e, traceback.format_exc()))
+            self._logger.logr(SEVERE, 40401, e.__class__.__name__, traceback.format_exc())
 
     def editMacro(self):
         args = {'Document': 'LibreOffice Macros & Dialogs',
@@ -85,3 +171,33 @@ class OptionsManager():
                 'Line': self._line}
         executeDispatch(self._ctx, '.uno:BasicIDEAppear', **args)
 
+    def showSetup(self):
+        mode = self._setup.getSetupMode()
+        showSetup(self._ctx, Dispatch=DispatchListener(self), Mode=mode)
+
+    def showEditor(self):
+        showEditor(self._ctx, validator=validateRequirements, Url=getRequirementsUrl(self._ctx))
+
+# OptionsManager methods called by OptionsHandler
+    def loadSetting(self):
+        self._restart.reset()
+        self._loadView(self.init)
+
+    def saveSetting(self):
+        if self._checker:
+            self._checker.cancel()
+        changed = self._setup.saveSetting()
+        changed |= self._manager.saveSetting()
+        self._restart.commit()
+        self._logger.logr(INFO, 40301 + int(changed))
+
+# OptionsManager private setter methods
+    def _loadView(self, callback):
+        if self._disposed:
+            return
+        if self._checker:
+            self._checker.cancel()
+        mode = self._setup.getSetupMode()
+        database = self._manager.getDataSourceUrl()
+        self._checker = SetupCheck(self._ctx, callback, database=database, java=self._java, agent=self._agent, python=True, extensions=getExtensions(), mode=mode)
+        self._checker.start()
