@@ -29,17 +29,10 @@
 
 # General configuration
 g_extension = 'vCardOOo'
-g_identifier = 'io.github.prrvchr.%s' % g_extension
+g_identifier = f'io.github.prrvchr.{g_extension}'
 g_protocol = 'sdbc:address:vcard'
-g_implementation = '%s.Driver' % g_identifier
-
-# Resource strings files folder
-g_resource = 'resource'
+g_implementation = f'{g_identifier}.Driver'
 g_basename = 'Driver'
-
-g_defaultlog = 'vCardLog'
-g_errorlog = 'vCardError'
-g_synclog = 'vCardSync'
 
 g_scheme = 'https://'
 g_host = 'nextcloud'
@@ -53,3 +46,9 @@ g_group = 'all'
 g_filter = 'USER_CONTACT_GROUP'
 g_timestamp = '%Y-%m-%dT%H:%M:%S.00'
 g_db_timestamp = 'YYYY-MM-DD"T"HH24:MI:SS.FFFFFFFFFFFF"Z"'
+
+g_defaultlog = f'{g_identifier}.Driver'
+g_synclog = f'{g_identifier}.Replicator'
+g_errorlog = f'{g_identifier}.Error'
+
+g_version = '1.5.0'
