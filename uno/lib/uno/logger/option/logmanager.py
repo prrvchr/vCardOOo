@@ -29,13 +29,11 @@
 
 from .logmodel import LogModel
 
-from .logview import LogWindow
+from .logview import LogView
 
-from .loghandler import WindowHandler
+from .loghandler import LogHandler
 
 from ...logger.listener import LoggerListener
-
-from ...runner.listener import DispatchListener
 
 from ...logger.helper import showLogger
 
@@ -46,7 +44,7 @@ class LogManager():
     def __init__(self, ctx, window):
         self._ctx = ctx
         self._model = LogModel(ctx, LoggerListener(self.updateLoggers))
-        self._view = LogWindow(ctx, window, WindowHandler(self))
+        self._view = LogView(ctx, window, LogHandler(self))
         self._update = True
 
     @contextmanager
@@ -91,8 +89,7 @@ class LogManager():
 
     def enableLogger(self, enabled):
         if self._update:
-            self._model.enableLogger(self._view.getLogger(), self._view.getLogLevel(), enabled)
-        self._view.enableLogger(enabled)
+            self._view.enableLogger(enabled, self._model.enableLogger(self._view.getLogger(), enabled))
 
     def toggleHandler(self, index):
         enabled = bool(index)
@@ -112,7 +109,4 @@ class LogManager():
     def viewLog(self):
         name = self._view.getLogger()
         logger = self._model.getLogger(name)
-        showLogger(self._ctx, Dispatch=DispatchListener(self), Name=name, Logger=logger)
-
-    def dispatchFinished(self, _notification):
-        print("LogManager.dispatchFinished() 1")
+        showLogger(self._ctx, Name=name, Logger=logger)

@@ -34,7 +34,7 @@ from com.sun.star.logging import XLoggerPool2  # @UnresolvedImport
 
 from .logger import Logger
 
-from ..unotool import getStringResourceWithLocation
+from ..unotool.helper import getStringResourceWithLocation
 
 from threading import Lock
 
@@ -52,6 +52,7 @@ class LoggerPool(unohelper.Base,
     _loggers = {}
     _resolvers = {}
     _handlers = {}
+    _restarts = {}
     _lock = Lock()
 
     # XLoggerPool
@@ -90,6 +91,17 @@ class LoggerPool(unohelper.Base,
     def removeModifyListener(self, listener):
         with LoggerPool._lock:
             LoggerPool._listeners.discard(listener)
+
+    # Pure Python methods
+    def setLoggerRestart(self, name, old, new):
+        with LoggerPool._lock:
+            initial = LoggerPool._restarts.setdefault(name, old)
+            if new == initial:
+                del LoggerPool._restarts[name]
+
+    def isLoggerRestart(self, name):
+        with LoggerPool._lock:
+            return name in LoggerPool._restarts
 
     def _getNamedLogger(self, name):
         with LoggerPool._lock:

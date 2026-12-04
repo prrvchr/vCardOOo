@@ -43,9 +43,9 @@ from .config.configuration import State
 
 from .helper import getException
 
-from .unotool import createService
-from .unotool import getPropertyValueSet
-from .unotool import getResourceLocation
+from .unotool.helper import createService
+from .unotool.helper import getPropertyValueSet
+from .unotool.helper import getResourceLocation
 
 from .logger.helper import getLogger
 
@@ -85,7 +85,7 @@ class Driver(unohelper.Base,
         self._error = False
         if state.runnable:
             try:
-                driver = createService(ctx, g_drivers, level, self._logger.getLogger())
+                driver = createService(ctx, g_drivers, level, self._logger.Logger)
             except SQLException as e:
                 self._error = True
                 State.restart = True
