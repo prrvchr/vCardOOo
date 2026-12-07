@@ -27,27 +27,19 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-import unohelper
+g_protocol = 'juda:hsqldb:'
+g_folder = 'hsqldb'
+g_jar = 'hsqldb.jar'
+g_class = 'org.hsqldb.jdbcDriver'
+g_version = '2.7.4'
 
-from com.sun.star.beans import XPropertyContainer
+# XXX: If we want to be able to create DataBase we need to get some
+# XXX: DriverPropertyInfo from the driver. Here is the necessary information
+g_drvinfos = {'AutoIncrementCreation': lambda x: x.Value,
+              'RowVersionCreation': lambda x: x.Choices,
+              'TypeInfoSettings': lambda x: x.Choices,
+              'TablePrivilegesSettings': lambda x: x.Choices}
 
-from ..unotool.helper import getProperty
-
-
-class PropertyContainer(unohelper.Base,
-                        XPropertyContainer):
-    def __init__(self):
-        self._propertySetInfo = {}
-
-    # XPropertyContainer
-    def addProperty(self, name, attributes, default):
-        print("PropertyContainer.addProperty() *********************************************")
-        prop = getProperty(name, default.type, attributes)
-        self._propertySetInfo.update({name: prop})
-        setattr(self, name, default.value)
-
-    def removeProperty(self, name):
-        print("PropertyContainer.removeProperty() ******************************************")
-        self._propertySetInfo.pop(name, None)
-        if hasattr(self, name):
-            delattr(self, name)
+g_catalog = 'PUBLIC'
+g_schema = 'PUBLIC'
+g_dotcode = 183
