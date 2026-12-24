@@ -30,8 +30,8 @@ le modifier selon les termes (à votre choix):
 - La GNU [Lesser General Public License][5] publiée par La Free Software Foundation,
 soit la version 3 de la Licence, soit (selon votre choix) toute version ultérieure.
 
-[1]: <https://prrvchr.github.io/vCardOOo/source/vCardOOo/registration/TermsOfUse_en>
-[2]: <https://prrvchr.github.io/vCardOOo/source/vCardOOo/registration/PrivacyPolicy_fr>
-[3]: <https://prrvchr.github.io/vCardOOo/README_fr>
+[1]: <TermsOfUse_en>
+[2]: <PrivacyPolicy_fr>
+[3]: <../../../fr>
 [4]: <http://mozilla.org/MPL/2.0/>
 [5]: <http://www.gnu.org/licenses/lgpl-3.0.html>

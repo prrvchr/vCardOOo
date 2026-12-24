@@ -96,9 +96,9 @@ L'utilisation des services du `Fournisseur` au travers de `OAuth2OOo` et/ou `vCa
 
 Le `Fournisseur` est seul responsable de l'expiration des données qu'il collecte comme décrit dans sa Politique de Protection des Données.
 
-[1]: <https://prrvchr.github.io/vCardOOo/source/vCardOOo/registration/PrivacyPolicy_en>
-[2]: <https://prrvchr.github.io/vCardOOo/source/vCardOOo/registration/TermsOfUse_fr>
-[3]: <https://prrvchr.github.io/vCardOOo/README_fr>
+[1]: <PrivacyPolicy_en>
+[2]: <TermsOfUse_fr>
+[3]: <../../../fr>
 [4]: <https://github.com/prrvchr/OAuth2OOo/releases/latest/download/OAuth2OOo.oxt>
 [5]: <https://github.com/prrvchr/vCardOOo/releases/latest/download/vCardOOo.oxt>
 [6]: <https://prrvchr.github.io/OAuth2OOo/source/OAuth2OOo/registration/PrivacyPolicy_fr>
