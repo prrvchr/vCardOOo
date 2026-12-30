@@ -1,1 +1,24 @@
-./img/contact.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <style>
+    .bg {
+      fill: #000000;
+      stroke: none;
+    }
+    .fg {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    @media (prefers-color-scheme: dark) {
+      .bg {
+        stroke: #ffffff;
+        stroke-width: 1;
+      }
+    }
+  </style>
+  <circle class="bg" cx="12" cy="12" r="11.5" />
+  <circle class="fg" cx="12" cy="8.5" r="3.2" />
+  <path class="fg" d="M 6.5 17.5 C 6.5 14.2 8.8 13.2 12 13.2 C 15.2 13.2 17.5 14.2 17.5 17.5 Z" />
+</svg>

@@ -1,39 +1,28 @@
 /*
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-26 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 */
 package io.github.prrvchr.carddav;
 
-import com.sun.star.lang.XServiceInfo;
-
 import java.util.Map.Entry;
 
 import com.sun.star.beans.NamedValue;
+import com.sun.star.lang.XServiceInfo;
+import com.sun.star.lib.uno.helper.ComponentBase;
+import com.sun.star.logging.LogLevel;
+import com.sun.star.logging.XLogger;
+import com.sun.star.uno.AnyConverter;
+import com.sun.star.uno.Type;
 import com.sun.star.uno.UnoRuntime;
 import com.sun.star.uno.XComponentContext;
 import com.sun.star.util.DateTimeWithTimezone;
-
 import com.sun.star.sdbc.SQLException;
 import com.sun.star.sdbc.XPreparedStatement;
 import com.sun.star.sdbc.XResultSet;
@@ -51,8 +40,6 @@ import io.github.prrvchr.carddav.scribe.UidScribe;
 import io.github.prrvchr.carddav.scribe.AddressScribe;
 import io.github.prrvchr.carddav.scribe.CategoriesScribe;
 import io.github.prrvchr.carddav.scribe.EmailScribe;
-
-import com.sun.star.lib.uno.helper.ComponentBase;
 
 import ezvcard.VCard;
 import ezvcard.io.scribe.ScribeIndex;
@@ -93,7 +80,6 @@ public final class CardSync
     public boolean supportsService(String service) {
         return ServiceInfo.supportsService(m_serviceNames, service);
     }
-
 
     // com.sun.star.task.XJob:
     public Object execute(NamedValue[] arguments)
@@ -147,9 +133,12 @@ public final class CardSync
                 database.commitBatchCall(cnum, gnum, stop);
                 database.close(result);
                 database.close(call);
+            } catch (SQLException e) {
+                logError(arguments, e);
+                throw e;
             } catch (Exception e) {
-                System.out.println("Error happened: " + e.getMessage());
-                e.printStackTrace();
+                logError(arguments, e);
+                throw new SQLException(e.getMessage(), this, "HY000", 0, e);
             }
         }
         return null;
@@ -188,6 +177,28 @@ public final class CardSync
             }
         }
         return cnum;
+    }
+
+    private void logError(NamedValue[] arguments, Throwable e) {
+        XLogger logger = getLogger(arguments);
+        if (logger != null) {
+            logger.logp(LogLevel.SEVERE, "CardSync", "execute", e.getMessage());
+        }
+    }
+
+    private static XLogger getLogger(NamedValue[] arguments) {
+        XLogger logger = null;
+        for (NamedValue argument : arguments) {
+            if (argument.Name.equals("Logger")) {
+                logger = (XLogger) AnyConverter.toObject(new Type(XLogger.class), argument.Value);
+                break;
+            } else if (argument.Name.equals("DynamicData")) {
+                NamedValue[] values = (NamedValue[]) AnyConverter.toArray(argument.Value);
+                logger = getLogger(values);
+                break;
+            }
+        }
+        return logger;
     }
 
 }
